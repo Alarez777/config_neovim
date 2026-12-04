@@ -21,7 +21,7 @@ return {
       large_buf = { size = 1024 * 500, lines = 10000 }, -- set global limits for large files for disabling features like treesitter
       autopairs = true, -- enable autopairs at start
       cmp = true, -- enable completion at start
-      diagnostics_mode = 3, -- diagnostic mode on start (0 = off, 1 = no signs/virtual text, 2 = no virtual text, 3 = on)
+      diagnostics = { virtual_text = true, virtual_lines = false }, -- diagnostic settings on startup
       highlighturl = true, -- highlight URLs at start
       notifications = true, -- enable notifications at start
     },
@@ -44,7 +44,7 @@ return {
         -- configure global vim variables (vim.g)
         -- NOTE: `mapleader` and `maplocalleader` must be set in the AstroNvim opts or before `lazy.setup`
         -- This can be found in the `lua/lazy_setup.lua` file
-        neovide_title_background_color = black
+        neovide_title_background_color = "#000000"
       },
     },
     -- Mappings can be configured through AstroCore as well.
@@ -54,13 +54,13 @@ return {
       n = {
         ["<leader>m"] = {
           function()
-            flash.jump()
+            require("flash").jump()
           end,
           desc = "Jump prompt",
         },
         ["<leader>,"] = {
           function()
-            flash.jump({
+            require("flash").jump({
               search = {
                 mode = "search",
               },
@@ -71,7 +71,7 @@ return {
         },
         ["<leader>."] = {
           function()
-            flash.jump({
+            require("flash").jump({
               search = {
                 mode = "search",
               },
@@ -108,22 +108,12 @@ return {
           end,
           desc = "Flash jump t",
         },
-        ["<leader>fs"] = {
-          ":Telescope colorscheme<CR>",
-          desc = "Select colorscheme",
-        },
-        ["<Tab><Tab>"] = { ":Telescope find_files<CR>", desc = "Find files" },
-        ["<Tab>g"] = { ":Telescope live_grep<CR>", desc = "Find word" },
-        ["<Tab>w"] = {
-          ":Telescope grep_string<CR>",
-          desc = "Find string in your under cursor",
-        },
-        ["<Tab>s"] = {
-          ":Telescope current_buffer_fuzzy_find<CR>",
-          desc = "Find string in your current buffer",
-        },
-        ["<Tab>h"] = { ":bprevious<CR>", desc = "Cambia al siguiente buffer" },
-        ["<Tab>l"] = { ":bnext<CR>", desc = "Cambia al anterior buffer" },
+        ["<Tab><Tab>"] = { function() require("snacks").picker.files() end, desc = "Find files" },
+        ["<Tab>g"] = { function() require("snacks").picker.grep() end, desc = "Find word" },
+        ["<Tab>w"] = { function() require("snacks").picker.grep_word() end, desc = "Find string under cursor" },
+        ["<Tab>s"] = { function() require("snacks").picker.lines() end, desc = "Find string in current buffer" },
+        ["<Tab>h"] = { ":bprevious<CR>", desc = "Buffer anterior" },
+        ["<Tab>l"] = { ":bnext<CR>", desc = "Buffer siguiente" },
         ["<Tab>v"] = { ":Vista finder skim<CR><CR>", desc = "Vista finder Skim" },
         ["<leader>v"] = { ":Vista!!<CR>", desc = "Vista" },
         ["<leader>;"] = { "$a:<Esc>o", desc = "Add ; the end of line" },
@@ -131,7 +121,6 @@ return {
       },
       v = {
         ["<Tab>"] = { ">gv", desc = "Make ident right" },
-        ["<S-Tab>"] = { "<gv", desc = "Make ident left" },
         ["<S-Tab>"] = { "<gv", desc = "Make ident left" },
         ["<leader>p"] = { function() paste_preserve_clipboard() end, desc = "Paste preserving clipboard" },
         ["<leader>F"] = {
